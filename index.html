@@ -1,0 +1,379 @@
+<title>しゅうじ ほめほめ先生</title>
+<style>
+:root{--bg:#fbf7ef;--card:#fff;--ink:#2b2420;--sub:#7a6e64;--accent:#c8402f;--accent2:#e9b949;--line:#e6dccd;--soft:#fdf0e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a17;--card:#2a2622;--ink:#f3ece2;--sub:#b5a898;--accent:#ff7a63;--accent2:#f2c94c;--line:#423b34;--soft:#3a2f28}}
+:root[data-theme="dark"]{--bg:#1d1a17;--card:#2a2622;--ink:#f3ece2;--sub:#b5a898;--accent:#ff7a63;--accent2:#f2c94c;--line:#423b34;--soft:#3a2f28}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;line-height:1.7}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;margin:4px 0 2px;letter-spacing:.05em}
+h1 span{color:var(--accent)}
+.lead{color:var(--sub);margin:0 0 18px;font-size:15px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+label.t{display:block;font-weight:bold;margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.grade button{flex:1 1 60px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;font-family:inherit;cursor:pointer}
+.grade button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:bold}
+input[type=text]{width:100%;font-size:22px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit}
+.shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:180px;border:3px dashed var(--line);border-radius:16px;cursor:pointer;text-align:center;color:var(--sub);font-size:17px;overflow:hidden;position:relative}
+.shot .big{font-size:44px}
+.shot img{max-width:100%;max-height:360px;display:block}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.cambtn{width:100%;min-height:64px;font-size:22px;font-weight:bold;border:none;border-radius:16px;background:var(--accent2);color:#2b2420;font-family:inherit;cursor:pointer;margin-bottom:10px}
+.cam{display:none;margin-bottom:10px;text-align:center}
+.cam.show{display:block}
+.cam video{width:100%;max-height:420px;border-radius:14px;background:#000;display:block}
+.cam .row{margin-top:10px}
+.cam .row button{flex:1;min-height:60px;border-radius:14px;font-size:20px;font-family:inherit;cursor:pointer}
+.shutter{background:var(--accent);color:#fff;border:none;font-weight:bold}
+.camclose{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.small{font-size:14px;color:var(--sub);text-align:center;margin:6px 0 0}
+.go{width:100%;min-height:60px;font-size:22px;font-weight:bold;border:none;border-radius:16px;background:var(--accent);color:#fff;font-family:inherit;cursor:pointer;margin-top:4px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.result{display:none}
+.result.show{display:block}
+.hanamaru{font-size:26px;font-weight:bold;text-align:center;margin:4px 0 12px}
+.hm{display:block;margin:0 auto 6px;width:150px;height:150px}
+.hm path{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.6s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pop{animation:pop .6s 1.2s both}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.sec h3{margin:12px 0 6px;font-size:18px}
+.good li{background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:8px;list-style:none;font-size:18px}
+.good{padding:0;margin:0}
+.next{border-left:6px solid var(--accent2);padding:10px 14px;background:var(--bg);border-radius:8px;font-size:18px}
+.cheer{text-align:center;font-size:19px;margin-top:14px;font-weight:bold}
+.msg{color:var(--sub);text-align:center;font-size:16px;padding:10px}
+.err{color:var(--accent)}
+.again{background:transparent;border:2px solid var(--accent);color:var(--accent);min-height:50px;width:100%;border-radius:14px;font-size:18px;font-family:inherit;margin-top:14px;cursor:pointer}
+.reset{background:transparent;border:2px solid var(--line);color:var(--ink);min-height:50px;width:100%;border-radius:14px;font-size:18px;font-family:inherit;margin-top:10px;cursor:pointer}
+.marked{display:block;width:100%;height:auto;border-radius:12px;margin:4px 0 6px;background:#fff}
+.where{font-weight:bold;color:var(--accent);margin-bottom:4px}
+.tips{margin:8px 0 0;padding-left:1.4em;font-size:17px}
+.tips li{margin-bottom:6px}
+.tips b{color:var(--accent)}
+.rhythm{margin:10px 0 0;padding:10px;border-radius:12px;background:var(--soft);text-align:center;font-size:22px;font-weight:bold;letter-spacing:.08em}
+.rhythm small{display:block;font-size:13px;color:var(--sub);font-weight:normal;letter-spacing:0}
+.check{margin-top:10px;font-size:16px}
+/* スマホ・タブレットでの使いやすさ */
+html{-webkit-text-size-adjust:100%}
+body{font-size:18px;-webkit-tap-highlight-color:transparent}
+button,label.shot{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active,label.shot:active{transform:scale(.97)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+.grade{display:grid!important;grid-template-columns:repeat(4,1fr);gap:10px}
+.grade button{min-height:60px;font-size:21px}
+label.t{font-size:20px}
+label.t .num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;margin-right:8px}
+.go{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);min-height:68px}
+.marked{max-height:62vh;width:auto;max-width:100%;margin-left:auto;margin-right:auto}
+.good li,.next,.tips{font-size:19px}
+@media (max-width:420px){
+  h1{font-size:24px}
+  .card{padding:14px;border-radius:16px}
+  .grade{gap:6px}
+  .grade button{font-size:19px;min-height:56px}
+  .shot{min-height:150px}
+  .go{font-size:20px}
+}
+@media (min-width:700px){
+  .wrap{max-width:820px;padding-top:28px}
+  h1{font-size:36px}
+  .lead{font-size:18px}
+  .card{padding:24px;border-radius:22px}
+  label.t{font-size:22px}
+  .grade button{min-height:72px;font-size:24px}
+  .shot{min-height:240px;font-size:20px}
+  .go{min-height:76px;font-size:26px}
+  .reset,.again{min-height:60px;font-size:20px}
+  .hanamaru{font-size:32px}
+  .hm{width:190px;height:190px}
+  .sec h3{font-size:22px}
+  .good li,.next,.tips{font-size:21px}
+  .rhythm{font-size:26px}
+  .cheer{font-size:22px}
+}
+.dots::after{content:"";animation:d 1.2s steps(4) infinite}
+@keyframes d{0%{content:""}25%{content:"・"}50%{content:"・・"}75%{content:"・・・"}}
+</style>
+
+<div class="wrap">
+  <h1>しゅうじ <span>ほめほめ</span>先生</h1>
+  <p class="lead">書いた習字をしゃしんにとって送ると、いいところをほめて、つぎのめあてをおしえてくれるよ。</p>
+
+  <div class="card">
+    <label class="t"><span class="num">1</span>なん年生？</label>
+    <div class="row grade" id="grade">
+      <button aria-pressed="false">3年</button><button aria-pressed="false">4年</button><button aria-pressed="false">5年</button><button aria-pressed="false">6年</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="t" for="word"><span class="num">2</span>書いた字（なくてもOK）</label>
+    <input id="word" type="text" placeholder="れい：大空、はね" maxlength="20">
+  </div>
+
+  <div class="card">
+    <label class="t"><span class="num">3</span>しゃしんをとる</label>
+    <button class="cambtn" id="camOpen" hidden>📷 カメラで しゃしんをとる</button>
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="row">
+        <button class="camclose" id="camFlip">🔄 きりかえ</button>
+        <button class="shutter" id="shutter">パシャ！</button>
+        <button class="camclose" id="camClose">やめる</button>
+      </div>
+    </div>
+    <label class="shot" id="shot">
+      <input id="file" type="file" accept="image/*" capture="environment">
+      <span id="shotInner"><span class="big">📷</span><br>ここをタッチして<br>しゃしんをとろう<br><small>（タブレット・スマホならカメラがひらくよ）</small></span>
+    </label>
+    <button class="go" id="go" disabled>送って ほめてもらう！</button>
+    <button class="reset" id="reset">🔄 リセット（あたらしい字を送る）</button>
+    <p class="msg" id="status"></p>
+  </div>
+
+  <div class="card result" id="result">
+    <div class="hanamaru" id="title"></div>
+    <canvas class="marked" id="marked" aria-label="先生の赤でん"></canvas>
+    <div class="sec"><h3>✨ ここがすてき！</h3><ul class="good" id="good"></ul></div>
+    <div class="sec"><h3>🌱 こうすればもっとよくなるよ</h3><div class="next"><div class="where" id="where"></div><div id="next"></div><div class="rhythm" id="rhythm"></div><ol class="tips" id="tips"></ol><div class="check" id="check"></div></div></div>
+    <div class="cheer" id="cheer"></div>
+    <button class="again" id="again">もういちど書いて送る</button>
+    <button class="reset" id="reset2">🔄 リセット（あたらしい字を送る）</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let grade = "", blob = null, sample = null, busy = false;
+
+document.querySelectorAll("#grade button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#grade button").forEach(x => x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true"); grade = b.textContent; check();
+}));
+
+function check(){ $("go").disabled = !(blob && sample) || busy; }
+
+// 画像を縮小してJPEGに
+function shrink(file){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1400, s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(), "image/jpeg", 0.85);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// ページの中でカメラを使う
+let stream = null, facing = "environment";
+async function startCam(){
+  stopCam();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("nocam");
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+  $("video").srcObject = stream;
+  $("cam").classList.add("show"); $("camOpen").style.display = "none";
+}
+function stopCam(){
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $("video").srcObject = null;
+  $("cam").classList.remove("show"); $("camOpen").style.display = "";
+}
+$("camOpen").addEventListener("click", async () => {
+  try { await startCam(); $("status").textContent = "習字がぜんぶうつるようにして「パシャ！」をおそう"; $("status").className = "msg"; }
+  catch (e) {
+    $("status").className = "msg err";
+    $("status").textContent = (e && e.name === "NotAllowedError") ? "カメラがつかえないようになっているよ。ブラウザのカメラのきょかを「許可」にしてね。とったしゃしんをえらんでもOKだよ。"
+      : "この画面ではカメラがうごかなかったよ。下のところから、とったしゃしんをえらんでね。";
+  }
+});
+$("camClose").addEventListener("click", stopCam);
+$("camFlip").addEventListener("click", async () => { facing = facing === "environment" ? "user" : "environment"; try { await startCam(); } catch {} });
+$("shutter").addEventListener("click", () => {
+  const v = $("video"); if (!v.videoWidth) return;
+  const max = 1400, s = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.round(v.videoWidth*s); c.height = Math.round(v.videoHeight*s);
+  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  c.toBlob(b => { if (b) { stopCam(); setPhoto(b); } }, "image/jpeg", 0.88);
+});
+
+function setPhoto(b){
+  blob = b;
+  const url = URL.createObjectURL(blob);
+  const inner = $("shotInner"); inner.textContent = "";
+  const im = document.createElement("img"); im.src = url; im.alt = "とった習字"; inner.appendChild(im);
+  $("status").textContent = "とれたね！「送って ほめてもらう！」をおそう";
+  $("status").className = "msg";
+  check();
+}
+
+$("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    blob = await shrink(f);
+    const url = URL.createObjectURL(blob);
+    const inner = $("shotInner"); inner.textContent = "";
+    const im = document.createElement("img"); im.src = url; im.alt = "とった習字"; inner.appendChild(im);
+    $("status").textContent = "とれたね！「送って ほめてもらう！」をおそう";
+    $("status").className = "msg";
+    setTimeout(() => $("go").scrollIntoView({behavior:"smooth", block:"center"}), 150);
+  } catch { $("status").textContent = "しゃしんを読みこめなかったよ。もういちどとってね"; }
+  check();
+});
+
+(async () => {
+  try {
+    const s = await claude.use("sample");
+    const lim = s ? await s.limits().catch(() => null) : null;
+    if (s && lim && lim.images) { sample = s; }
+    else { $("status").textContent = "この画面ではしゃしんを送れないよ。Claudeのアプリで開いてね。"; $("status").className = "msg err"; }
+  } catch {}
+  check();
+})();
+
+$("go").addEventListener("click", async () => {
+  if (!blob || !sample || busy) return;
+  busy = true; check();
+  $("result").classList.remove("show");
+  $("status").innerHTML = '<span class="dots">先生が見ているよ</span>'; $("status").className = "msg";
+  const word = $("word").value.trim();
+  const prompt = `あなたは小学校の書写（毛筆・習字）のやさしい先生です。画像は小学生${grade ? "（"+grade+"生）" : ""}が書いた習字の作品の写真です。${word ? "書いた字は「"+word+"」です。" : ""}
+作品をよく見て、次のルールで子どもにことばをかけてください。
+・まず、本当に見えるよいところを具体的に2〜3こほめる（とめ・はね・はらい、線の太さ、字の大きさ、紙の中のバランス、まっすぐさ、墨のつけかた など）。
+・つぎに「こうすればもっとよくなるよ」というめあてを1つだけえらぶ。いちばん効果が大きいものをえらぶ。
+　- where：どこのことかを、子どもが字を見てすぐわかるように言う（例：「『大』のさいごの右にのびるはらい」「いちばん上のよこぼう」）。
+　- next：いまどうなっていて、どうなればよいかを、ようすが目にうかぶことばで説明する（例：「いまはすこし短くて、さきが丸いよ。ゆっくりていねいにのばして、さきをとがらせよう！」「いったんとまってから、ちからづよくはねよう！」）。むずかしい書写のことばだけで終わらせない。
+　- tips：その一画をつぎにどう書くかを、筆の動きのじゅんばんどおりに3ステップで書く。かならず「はじめ：」「なか：」「おわり：」で始める。それぞれに、①筆をどの向きにどうおくか（例：筆のさきを左上にむけて、ななめにトンとおく）、②どっちへ・どのくらいの速さで動かすか（例：右に向かって、すこし右上がりに、ゆっくり3つ数えるあいだに）、③力をどうするか（例：筆をすこしおしこむ／だんだん筆をうかせる）、④どこで止めるか（例：紙のはしから指Ⅱ本分のところで）を、その子の字にあわせて入れる。
+・ことばづかい：「しゅっと」「すーっと」「ぴょんと」のような擬音語・擬態語は、where・next・tips・check・label では使わない。かわりに「ていねいに」「ちからづよく」「ゆっくり」「のびのびと」「しっかり」のようなことばを使う（例：「ていねいにはねよう」「ちからづよくはねよう」）。そのことばに、筆の向き・速さ・止める場所をそえて、どう書くかがわかるようにする。擬音語を使ってよいのは rhythm だけ。
+　- rhythm：その一画を書くときに口でとなえるリズムのことば（例：「トン・スーー・ピタッ」「トン・スー・スッ」）。
+　- check：書いたあと、うまくいったか子どもが自分でたしかめる方法（例：「はらいのさきが、えんぴつのようにとがっていたら大成功！」）。
+・小学生が読めるように、ひらがな多め、やさしいことば、1文は短く。否定や「だめ」は使わない。
+・子どもが「よし、もう1まい書きたい！」とワクワクするような、元気で前向きなことばにする。めあては「〜にチャレンジしてみよう！」のように、ゲームのミッションのように伝える。
+・marks：写真の上に赤でんを書きこむための場所。good でほめたところごとに type:"good"、where のところに type:"fix" を1つ。x,y はその部分のまん中を写真の幅・高さにたいするわりあい（0〜1、左上が0）、r は円の半径（写真の幅にたいするわりあい、0.05〜0.15くらい）。筆の線がある場所をよく見て、できるだけ正確に。fix には、つぎに筆を動かす向きを dx,dy（-1〜1、右がプラス、下がプラス。例：右下にのばすなら dx:0.7,dy:0.5）で入れると、写真にやじるしがかかれる。label は写真に書くみじかいことば（8字以内、例：「とめ◎」「はらいすてき」「ていねいにはねよう」）。
+・写真が習字でない・よく見えないときは、title にやさしくとりなおしをおねがいする文を入れ、good は空、next にとり方のコツを書く。
+JSONだけで答えてください：{"title":"ひとことのほめことば（15字くらい）","good":["ほめ1","ほめ2"],"where":"どこをなおすか","next":"どうなればよいか（チャレンジのことばで）","tips":["はじめ：…","なか：…","おわり：…"],"rhythm":"トン・スーー・ピタッ","check":"たしかめかた","marks":[{"type":"good","x":0.3,"y":0.4,"r":0.08,"label":"とめ◎"},{"type":"fix","x":0.7,"y":0.6,"r":0.1,"dx":0.7,"dy":0.5,"label":"ここをのばそう"}],"cheer":"さいごのはげましのひとこと"}`;
+  try {
+    const r = await sample.json(prompt, { images: [blob], modelTier: "default" });
+    showResult(r);
+    drawMarks(blob, r && r.marks);
+    $("status").textContent = "";
+  } catch (e) {
+    const code = e && e.code;
+    $("status").className = "msg err";
+    $("status").textContent = code === "rate_limited" ? "いま先生がいそがしいみたい。すこしまってからもういちど送ってね。"
+      : code === "not_granted" ? "送るのがゆるされていないよ。おとなの人にきいてね。"
+      : "うまく送れなかったよ。もういちどためしてね。";
+  }
+  busy = false; check();
+});
+
+function showResult(r){
+  r = r || {};
+  const t = $("title"); t.textContent = "";
+  t.insertAdjacentHTML("beforeend", '<svg class="hm" viewBox="0 0 200 200" aria-label="はなまる"><path d="M100 60 C125 60 135 80 125 95 C115 110 85 110 75 95 C65 78 78 58 100 60 M100 60 C70 40 30 60 30 100 C30 150 80 175 120 165 C165 152 180 110 165 75 C150 40 105 25 70 40 C40 52 25 80 32 110"/></svg>');
+  const tx = document.createElement("div"); tx.className = "pop"; tx.textContent = String(r.title || "よくがんばったね！"); t.appendChild(tx);
+  const ul = $("good"); ul.textContent = "";
+  (Array.isArray(r.good) ? r.good : []).slice(0,4).forEach(g => { const li = document.createElement("li"); li.textContent = String(g); ul.appendChild(li); });
+  $("where").textContent = r.where ? "📍 " + String(r.where) : "";
+  $("next").textContent = String(r.next || "");
+  const tl = $("tips"); tl.textContent = "";
+  (Array.isArray(r.tips) ? r.tips : []).slice(0,4).forEach(g => {
+    const li = document.createElement("li"); const s = String(g);
+    const m = s.match(/^(はじめ|なか|おわり)[：:]\s*(.*)$/);
+    if (m) { const b = document.createElement("b"); b.textContent = m[1] + "："; li.appendChild(b); li.appendChild(document.createTextNode(m[2])); }
+    else li.textContent = s;
+    tl.appendChild(li);
+  });
+  const rh = $("rhythm"); rh.textContent = "";
+  if (r.rhythm) { const sm = document.createElement("small"); sm.textContent = "口でとなえながら書こう"; rh.appendChild(sm); rh.appendChild(document.createTextNode("🎵 " + String(r.rhythm))); rh.style.display = ""; } else rh.style.display = "none";
+  $("check").textContent = r.check ? "✅ " + String(r.check) : "";
+  $("cheer").textContent = String(r.cheer || "");
+  $("result").classList.add("show");
+  $("result").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+// 写真に赤でんを書きこむ
+function drawMarks(b, marks){
+  const cv = $("marked"); const ctx = cv.getContext("2d");
+  const img = new Image();
+  img.onload = () => {
+    cv.width = img.width; cv.height = img.height;
+    ctx.drawImage(img, 0, 0);
+    const W = img.width, H = img.height, u = Math.max(W, H) / 400;
+    const list = Array.isArray(marks) ? marks.slice(0, 6) : [];
+    const red = "#e0201b";
+    const clamp = v => Math.min(1, Math.max(0, Number(v) || 0));
+    // 円を先に、文字をあとに
+    list.forEach(m => {
+      const x = clamp(m.x) * W, y = clamp(m.y) * H;
+      const r = Math.min(0.25, Math.max(0.03, Number(m.r) || 0.08)) * W;
+      ctx.save();
+      ctx.strokeStyle = red; ctx.lineWidth = 4 * u; ctx.lineCap = "round";
+      if (m.type === "fix") {
+        ctx.setLineDash([10 * u, 7 * u]);
+        ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.9, 0, 0, Math.PI * 2); ctx.stroke();
+        const dx = Number(m.dx), dy = Number(m.dy);
+        if (isFinite(dx) && isFinite(dy) && (dx || dy)) {
+          const L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+          const sx = x - ux * r * 0.6, sy = y - uy * r * 0.6;
+          const ex = x + ux * r * 1.6, ey = y + uy * r * 1.6;
+          ctx.setLineDash([]); ctx.lineWidth = 5 * u;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+          const h = 14 * u, a = Math.atan2(uy, ux);
+          ctx.beginPath();
+          ctx.moveTo(ex, ey); ctx.lineTo(ex - h * Math.cos(a - 0.5), ey - h * Math.sin(a - 0.5));
+          ctx.moveTo(ex, ey); ctx.lineTo(ex - h * Math.cos(a + 0.5), ey - h * Math.sin(a + 0.5));
+          ctx.stroke();
+        }
+      } else {
+        // はなまるふう（うずまき＋外のわ）
+        ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.85, -0.2, 0.3, Math.PI * 2 + 0.6); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x, y, r * 0.45, r * 0.38, -0.2, 0, Math.PI * 1.9); ctx.stroke();
+      }
+      ctx.restore();
+    });
+    list.forEach(m => {
+      const label = String(m.label || "").slice(0, 12); if (!label) return;
+      const x = clamp(m.x) * W, y = clamp(m.y) * H;
+      const r = Math.min(0.25, Math.max(0.03, Number(m.r) || 0.08)) * W;
+      const fs = Math.round(15 * u);
+      ctx.save();
+      ctx.font = `bold ${fs}px "Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif`;
+      const tw = ctx.measureText(label).width;
+      let tx = x - tw / 2, ty = y + r + fs * 1.1;
+      if (ty > H - fs * 0.3) ty = y - r - fs * 0.4;
+      tx = Math.min(W - tw - 4 * u, Math.max(4 * u, tx));
+      ctx.lineJoin = "round"; ctx.lineWidth = 5 * u; ctx.strokeStyle = "#fff"; ctx.strokeText(label, tx, ty);
+      ctx.fillStyle = red; ctx.fillText(label, tx, ty);
+      ctx.restore();
+    });
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(b);
+}
+
+function resetAll(){
+  try { stopCam(); } catch {}
+  blob = null; $("file").value = ""; $("word").value = "";
+  const inner = $("shotInner"); inner.innerHTML = '<span class="big">📷</span><br>ここをタッチして<br>しゃしんをとろう<br><small>（タブレット・スマホならカメラがひらくよ）</small>';
+  $("result").classList.remove("show"); $("status").textContent = ""; $("status").className = "msg";
+  window.scrollTo({top:0, behavior:"smooth"}); check();
+}
+$("reset").addEventListener("click", resetAll);
+$("reset2").addEventListener("click", resetAll);
+
+$("again").addEventListener("click", () => {
+  blob = null; $("file").value = "";
+  const inner = $("shotInner"); inner.innerHTML = '<span class="big">📷</span><br>ここをタッチして<br>しゃしんをとろう<br><small>（タブレット・スマホならカメラがひらくよ）</small>';
+  $("result").classList.remove("show"); $("status").textContent = "";
+  window.scrollTo({top:0, behavior:"smooth"}); check();
+});
+</script>
